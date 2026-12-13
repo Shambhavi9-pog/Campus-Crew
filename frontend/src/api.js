@@ -6,8 +6,8 @@ async function request(path, options = {}) {
     ...options
   });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: 'Request failed' }));
-    throw new Error(err.error || 'API request failed');
+    const err = await res.json().catch(() => ({ detail: 'Request failed' }));
+    throw new Error(err.detail || err.error || 'API request failed');
   }
   return res.json();
 }
@@ -16,18 +16,14 @@ export const api = {
   getState: () => request('/state'),
   simulate: (payload) =>
     request('/simulate', { method: 'POST', body: JSON.stringify(payload) }),
-  restore: (resetTimetable = false) =>
-    request('/restore', { method: 'POST', body: JSON.stringify({ resetTimetable }) }),
-  resetDemo: () => request('/reset-demo', { method: 'POST' }),
-  decideProposal: (id, decision) =>
-    request(`/proposals/${id}/decision`, {
-      method: 'POST',
-      body: JSON.stringify({ decision })
-    }),
-  applyApproved: () => request('/proposals/apply', { method: 'POST' }),
-  updateTimetableEntry: (id, updates) =>
-    request(`/timetable/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(updates)
-    })
+  selectPlan: (planId) =>
+    request(`/recovery/${planId}/select`, { method: 'POST' }),
+  approvePlan: (planId) =>
+    request(`/recovery/${planId}/approve`, { method: 'POST' }),
+  applyPlan: (planId) =>
+    request(`/recovery/${planId}/apply`, { method: 'POST' }),
+  reset: (mode = 'nominal') =>
+    request(`/reset?mode=${mode}`, { method: 'POST' }),
+  updateSettings: (payload) =>
+    request('/settings', { method: 'PUT', body: JSON.stringify(payload) })
 };

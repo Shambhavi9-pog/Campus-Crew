@@ -1,0 +1,1434 @@
+{
+  "settings": {
+    "generatorEnabled": true,
+    "generatorCapacityKva": 250,
+    "autoTriggerRescheduling": true
+  },
+  "activeScenario": {
+    "scenarioId": "internet_failure",
+    "failedOrigins": [
+      "INTERNET"
+    ],
+    "day": "Monday",
+    "slot": "10:00 - 11:00",
+    "affectedDept": "CSE",
+    "unavailableFacultyIds": [],
+    "unavailableRoomIds": [],
+    "busFailures": 0
+  },
+  "evaluation": {
+    "nodes": [
+      {
+        "id": "MAIN_POWER",
+        "name": "Main Electricity Supply",
+        "category": "Infrastructure",
+        "type": "power",
+        "capacity": 500,
+        "unit": "kVA",
+        "dependsOn": [],
+        "backupSupported": false,
+        "pos": {
+          "x": 450,
+          "y": 20
+        },
+        "description": "Primary 11 kV institutional grid feed (500 kVA total campus demand).",
+        "status": "operational",
+        "statusReason": "Operating nominally",
+        "stage": 0,
+        "upstream": [],
+        "downstream": [
+          "INTERNET",
+          "WATER",
+          "CLASSROOMS_A",
+          "CLASSROOMS_B",
+          "LAB_01",
+          "LAB_02",
+          "LAB_03",
+          "EXAM_HALL",
+          "HOSTELS",
+          "ADMIN_BLOCK"
+        ]
+      },
+      {
+        "id": "GEN_01",
+        "name": "Backup Generator (250 kVA)",
+        "category": "Backup Power",
+        "type": "backup",
+        "capacity": 250,
+        "unit": "kVA",
+        "dependsOn": [],
+        "backupSupported": true,
+        "pos": {
+          "x": 760,
+          "y": 20
+        },
+        "description": "250 kVA diesel generator. Can sustain Block B critical loads, Internet core, Exam Hall & Admin \u2014 NOT Block A.",
+        "status": "operational",
+        "statusReason": "Operating nominally",
+        "stage": 0,
+        "upstream": [],
+        "downstream": []
+      },
+      {
+        "id": "INTERNET",
+        "name": "Internet Infrastructure",
+        "category": "IT & Network",
+        "type": "network",
+        "capacity": 1000,
+        "unit": "Mbps",
+        "dependsOn": [
+          "MAIN_POWER"
+        ],
+        "protectedBy": [
+          "GEN_01"
+        ],
+        "loadKva": 25,
+        "pos": {
+          "x": 760,
+          "y": 150
+        },
+        "description": "Dual-ISP campus fiber backbone & Wi-Fi 6 distribution.",
+        "status": "failed",
+        "statusReason": "Direct disruption origin",
+        "stage": 1,
+        "upstream": [
+          "MAIN_POWER"
+        ],
+        "downstream": [
+          "LAB_01",
+          "LAB_02",
+          "LAB_03",
+          "EXAM_HALL",
+          "DEPARTMENTS",
+          "PLACEMENT_CELL",
+          "ADMIN_BLOCK"
+        ]
+      },
+      {
+        "id": "WATER",
+        "name": "Water Supply System",
+        "category": "Utilities",
+        "type": "utility",
+        "capacity": 120000,
+        "unit": "Liters/day",
+        "dependsOn": [
+          "MAIN_POWER"
+        ],
+        "protectedBy": [
+          "GEN_01"
+        ],
+        "loadKva": 30,
+        "pos": {
+          "x": 140,
+          "y": 150
+        },
+        "description": "Borewell pumps, RO filtration & overhead distribution tanks.",
+        "status": "operational",
+        "statusReason": "Operating nominally",
+        "stage": 0,
+        "upstream": [
+          "MAIN_POWER"
+        ],
+        "downstream": [
+          "HOSTELS"
+        ]
+      },
+      {
+        "id": "CLASSROOMS_A",
+        "name": "Classrooms (Block A: CR 101-106)",
+        "category": "Academic Spaces",
+        "type": "classroom",
+        "capacity": 375,
+        "unit": "seats",
+        "dependsOn": [
+          "MAIN_POWER"
+        ],
+        "protectedBy": [],
+        "loadKva": 110,
+        "pos": {
+          "x": 220,
+          "y": 290
+        },
+        "description": "6 lecture halls in Block A (Grid-only, no generator circuit).",
+        "status": "operational",
+        "statusReason": "Operating nominally",
+        "stage": 0,
+        "upstream": [
+          "MAIN_POWER"
+        ],
+        "downstream": [
+          "DEPARTMENTS"
+        ]
+      },
+      {
+        "id": "CLASSROOMS_B",
+        "name": "Classrooms (Block B: CR 201-206)",
+        "category": "Academic Spaces",
+        "type": "classroom",
+        "capacity": 420,
+        "unit": "seats",
+        "dependsOn": [
+          "MAIN_POWER"
+        ],
+        "protectedBy": [
+          "GEN_01"
+        ],
+        "loadKva": 95,
+        "pos": {
+          "x": 460,
+          "y": 290
+        },
+        "description": "6 smart classrooms in Block B (5 backed by 250 kVA generator).",
+        "status": "operational",
+        "statusReason": "Operating nominally",
+        "stage": 0,
+        "upstream": [
+          "MAIN_POWER"
+        ],
+        "downstream": [
+          "DEPARTMENTS"
+        ]
+      },
+      {
+        "id": "LAB_01",
+        "name": "Computer Lab 01 (Block A)",
+        "category": "Laboratories",
+        "type": "lab",
+        "capacity": 65,
+        "unit": "seats",
+        "dependsOn": [
+          "MAIN_POWER",
+          "INTERNET"
+        ],
+        "protectedBy": [],
+        "loadKva": 60,
+        "pos": {
+          "x": 40,
+          "y": 420
+        },
+        "description": "CSE DSA & Systems Lab (Grid-only, requires power & internet).",
+        "status": "failed",
+        "statusReason": "Cascade failure from INTERNET",
+        "stage": 3,
+        "upstream": [
+          "MAIN_POWER",
+          "INTERNET"
+        ],
+        "downstream": [
+          "DEPARTMENTS"
+        ]
+      },
+      {
+        "id": "LAB_02",
+        "name": "Computer Lab 02 (Block B)",
+        "category": "Laboratories",
+        "type": "lab",
+        "capacity": 65,
+        "unit": "seats",
+        "dependsOn": [
+          "MAIN_POWER",
+          "INTERNET"
+        ],
+        "protectedBy": [
+          "GEN_01"
+        ],
+        "loadKva": 55,
+        "pos": {
+          "x": 280,
+          "y": 420
+        },
+        "description": "CSE Networks & DBMS Lab (Generator-backed).",
+        "status": "failed",
+        "statusReason": "Cascade failure from INTERNET",
+        "stage": 3,
+        "upstream": [
+          "MAIN_POWER",
+          "INTERNET"
+        ],
+        "downstream": [
+          "DEPARTMENTS",
+          "PLACEMENT_CELL"
+        ]
+      },
+      {
+        "id": "LAB_03",
+        "name": "AI & ML Lab 03 (Block B)",
+        "category": "Laboratories",
+        "type": "lab",
+        "capacity": 65,
+        "unit": "seats",
+        "dependsOn": [
+          "MAIN_POWER",
+          "INTERNET"
+        ],
+        "protectedBy": [
+          "GEN_01"
+        ],
+        "loadKva": 70,
+        "pos": {
+          "x": 520,
+          "y": 420
+        },
+        "description": "GPU & ML Computing Lab (Generator-backed).",
+        "status": "failed",
+        "statusReason": "Cascade failure from INTERNET",
+        "stage": 3,
+        "upstream": [
+          "MAIN_POWER",
+          "INTERNET"
+        ],
+        "downstream": [
+          "DEPARTMENTS"
+        ]
+      },
+      {
+        "id": "EXAM_HALL",
+        "name": "Examination Hall Complex",
+        "category": "Academic Spaces",
+        "type": "exam",
+        "capacity": 180,
+        "unit": "seats",
+        "dependsOn": [
+          "MAIN_POWER",
+          "INTERNET"
+        ],
+        "protectedBy": [
+          "GEN_01"
+        ],
+        "loadKva": 40,
+        "pos": {
+          "x": 760,
+          "y": 290
+        },
+        "description": "Central university & internal examination hall.",
+        "status": "failed",
+        "statusReason": "Cascade failure from INTERNET",
+        "stage": 3,
+        "upstream": [
+          "MAIN_POWER",
+          "INTERNET"
+        ],
+        "downstream": [
+          "PLACEMENT_CELL"
+        ]
+      },
+      {
+        "id": "TRANSPORT",
+        "name": "College Transportation (3 Buses)",
+        "category": "Logistics",
+        "type": "transport",
+        "capacity": 165,
+        "unit": "seats",
+        "dependsOn": [],
+        "protectedBy": [],
+        "pos": {
+          "x": 980,
+          "y": 150
+        },
+        "description": "3 institutional buses serving North, Central & South city routes.",
+        "status": "operational",
+        "statusReason": "Operating nominally",
+        "stage": 0,
+        "upstream": [],
+        "downstream": [
+          "FACULTY_POOL",
+          "STUDENTS"
+        ]
+      },
+      {
+        "id": "HOSTELS",
+        "name": "Hostel Blocks (A & B)",
+        "category": "Residential",
+        "type": "hostel",
+        "capacity": 340,
+        "unit": "beds",
+        "dependsOn": [
+          "MAIN_POWER",
+          "WATER"
+        ],
+        "protectedBy": [
+          "GEN_01"
+        ],
+        "loadKva": 45,
+        "pos": {
+          "x": 40,
+          "y": 290
+        },
+        "description": "Hostel Block A (Boys) & Block B (Girls) residential facilities.",
+        "status": "operational",
+        "statusReason": "Operating nominally",
+        "stage": 0,
+        "upstream": [
+          "MAIN_POWER",
+          "WATER"
+        ],
+        "downstream": [
+          "STUDENTS"
+        ]
+      },
+      {
+        "id": "DEPARTMENTS",
+        "name": "6 Academic Departments",
+        "category": "Academics",
+        "type": "department",
+        "capacity": 6,
+        "unit": "depts",
+        "dependsOn": [
+          "CLASSROOMS_A",
+          "CLASSROOMS_B",
+          "LAB_01",
+          "LAB_02",
+          "LAB_03",
+          "INTERNET"
+        ],
+        "protectedBy": [],
+        "pos": {
+          "x": 380,
+          "y": 540
+        },
+        "description": "CSE, ECE, EEE, Mechanical, Civil, and AI & ML departments.",
+        "status": "warning",
+        "statusReason": "Impacted by upstream failure (LAB_01, LAB_02, LAB_03, INTERNET)",
+        "stage": 4,
+        "upstream": [
+          "CLASSROOMS_A",
+          "CLASSROOMS_B",
+          "LAB_01",
+          "LAB_02",
+          "LAB_03",
+          "INTERNET"
+        ],
+        "downstream": [
+          "FACULTY_POOL",
+          "STUDENTS"
+        ]
+      },
+      {
+        "id": "FACULTY_POOL",
+        "name": "Faculty Pool (30 Members)",
+        "category": "Human Resources",
+        "type": "faculty",
+        "capacity": 30,
+        "unit": "faculty",
+        "dependsOn": [
+          "TRANSPORT",
+          "DEPARTMENTS"
+        ],
+        "protectedBy": [],
+        "pos": {
+          "x": 660,
+          "y": 540
+        },
+        "description": "30 specialized faculty across all 6 engineering departments.",
+        "status": "warning",
+        "statusReason": "Degraded upstream dependency (DEPARTMENTS)",
+        "stage": 4,
+        "upstream": [
+          "TRANSPORT",
+          "DEPARTMENTS"
+        ],
+        "downstream": [
+          "STUDENTS"
+        ]
+      },
+      {
+        "id": "PLACEMENT_CELL",
+        "name": "Placement & Training Cell",
+        "category": "Student Services",
+        "type": "placement",
+        "capacity": 120,
+        "unit": "seats",
+        "dependsOn": [
+          "INTERNET",
+          "LAB_02",
+          "EXAM_HALL"
+        ],
+        "protectedBy": [],
+        "pos": {
+          "x": 880,
+          "y": 420
+        },
+        "description": "Campus recruitment drives, online assessments & interviews.",
+        "status": "warning",
+        "statusReason": "Impacted by upstream failure (INTERNET, LAB_02, EXAM_HALL)",
+        "stage": 4,
+        "upstream": [
+          "INTERNET",
+          "LAB_02",
+          "EXAM_HALL"
+        ],
+        "downstream": []
+      },
+      {
+        "id": "ADMIN_BLOCK",
+        "name": "Administration & ERP",
+        "category": "Governance",
+        "type": "admin",
+        "capacity": 25,
+        "unit": "staff",
+        "dependsOn": [
+          "MAIN_POWER",
+          "INTERNET"
+        ],
+        "protectedBy": [
+          "GEN_01"
+        ],
+        "loadKva": 20,
+        "pos": {
+          "x": 980,
+          "y": 290
+        },
+        "description": "Principal office, exam cell, and campus ERP servers.",
+        "status": "failed",
+        "statusReason": "Cascade failure from INTERNET",
+        "stage": 3,
+        "upstream": [
+          "MAIN_POWER",
+          "INTERNET"
+        ],
+        "downstream": []
+      },
+      {
+        "id": "STUDENTS",
+        "name": "Student Body (500 Students)",
+        "category": "Academics",
+        "type": "students",
+        "capacity": 500,
+        "unit": "students",
+        "dependsOn": [
+          "DEPARTMENTS",
+          "FACULTY_POOL",
+          "HOSTELS",
+          "TRANSPORT"
+        ],
+        "protectedBy": [],
+        "pos": {
+          "x": 520,
+          "y": 660
+        },
+        "description": "500 engineering students including CSE A (60) and CSE B (60).",
+        "status": "warning",
+        "statusReason": "Degraded upstream dependency (DEPARTMENTS, FACULTY_POOL)",
+        "stage": 4,
+        "upstream": [
+          "DEPARTMENTS",
+          "FACULTY_POOL",
+          "HOSTELS",
+          "TRANSPORT"
+        ],
+        "downstream": []
+      }
+    ],
+    "edges": [
+      {
+        "source": "MAIN_POWER",
+        "target": "INTERNET",
+        "relation": "depends_on"
+      },
+      {
+        "source": "MAIN_POWER",
+        "target": "WATER",
+        "relation": "depends_on"
+      },
+      {
+        "source": "MAIN_POWER",
+        "target": "CLASSROOMS_A",
+        "relation": "depends_on"
+      },
+      {
+        "source": "MAIN_POWER",
+        "target": "CLASSROOMS_B",
+        "relation": "depends_on"
+      },
+      {
+        "source": "MAIN_POWER",
+        "target": "LAB_01",
+        "relation": "depends_on"
+      },
+      {
+        "source": "MAIN_POWER",
+        "target": "LAB_02",
+        "relation": "depends_on"
+      },
+      {
+        "source": "MAIN_POWER",
+        "target": "LAB_03",
+        "relation": "depends_on"
+      },
+      {
+        "source": "MAIN_POWER",
+        "target": "EXAM_HALL",
+        "relation": "depends_on"
+      },
+      {
+        "source": "MAIN_POWER",
+        "target": "HOSTELS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "MAIN_POWER",
+        "target": "ADMIN_BLOCK",
+        "relation": "depends_on"
+      },
+      {
+        "source": "GEN_01",
+        "target": "INTERNET",
+        "relation": "backup_for"
+      },
+      {
+        "source": "GEN_01",
+        "target": "WATER",
+        "relation": "backup_for"
+      },
+      {
+        "source": "GEN_01",
+        "target": "CLASSROOMS_B",
+        "relation": "backup_for"
+      },
+      {
+        "source": "GEN_01",
+        "target": "LAB_02",
+        "relation": "backup_for"
+      },
+      {
+        "source": "GEN_01",
+        "target": "LAB_03",
+        "relation": "backup_for"
+      },
+      {
+        "source": "GEN_01",
+        "target": "EXAM_HALL",
+        "relation": "backup_for"
+      },
+      {
+        "source": "GEN_01",
+        "target": "HOSTELS",
+        "relation": "backup_for"
+      },
+      {
+        "source": "GEN_01",
+        "target": "ADMIN_BLOCK",
+        "relation": "backup_for"
+      },
+      {
+        "source": "INTERNET",
+        "target": "LAB_01",
+        "relation": "depends_on"
+      },
+      {
+        "source": "INTERNET",
+        "target": "LAB_02",
+        "relation": "depends_on"
+      },
+      {
+        "source": "INTERNET",
+        "target": "LAB_03",
+        "relation": "depends_on"
+      },
+      {
+        "source": "INTERNET",
+        "target": "EXAM_HALL",
+        "relation": "depends_on"
+      },
+      {
+        "source": "INTERNET",
+        "target": "DEPARTMENTS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "INTERNET",
+        "target": "PLACEMENT_CELL",
+        "relation": "depends_on"
+      },
+      {
+        "source": "INTERNET",
+        "target": "ADMIN_BLOCK",
+        "relation": "depends_on"
+      },
+      {
+        "source": "WATER",
+        "target": "HOSTELS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "CLASSROOMS_A",
+        "target": "DEPARTMENTS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "CLASSROOMS_B",
+        "target": "DEPARTMENTS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "LAB_01",
+        "target": "DEPARTMENTS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "LAB_02",
+        "target": "DEPARTMENTS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "LAB_02",
+        "target": "PLACEMENT_CELL",
+        "relation": "depends_on"
+      },
+      {
+        "source": "LAB_03",
+        "target": "DEPARTMENTS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "EXAM_HALL",
+        "target": "PLACEMENT_CELL",
+        "relation": "depends_on"
+      },
+      {
+        "source": "TRANSPORT",
+        "target": "FACULTY_POOL",
+        "relation": "depends_on"
+      },
+      {
+        "source": "TRANSPORT",
+        "target": "STUDENTS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "HOSTELS",
+        "target": "STUDENTS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "DEPARTMENTS",
+        "target": "FACULTY_POOL",
+        "relation": "depends_on"
+      },
+      {
+        "source": "DEPARTMENTS",
+        "target": "STUDENTS",
+        "relation": "depends_on"
+      },
+      {
+        "source": "FACULTY_POOL",
+        "target": "STUDENTS",
+        "relation": "depends_on"
+      }
+    ],
+    "roomStatus": {
+      "CR_101": "operational",
+      "CR_102": "operational",
+      "CR_103": "operational",
+      "CR_104": "operational",
+      "CR_105": "operational",
+      "CR_106": "operational",
+      "CR_201": "operational",
+      "CR_202": "operational",
+      "CR_203": "operational",
+      "CR_204": "operational",
+      "CR_205": "operational",
+      "CR_206": "operational",
+      "LAB_01": "failed",
+      "LAB_02": "failed",
+      "LAB_03": "failed",
+      "LAB_04": "operational",
+      "LAB_05": "operational"
+    },
+    "interruptedClasses": [
+      {
+        "id": "TT-03",
+        "section": "CSE A",
+        "day": "Monday",
+        "slot": "10:00 - 11:00",
+        "subject": "DSA Lab",
+        "facultyId": "FAC_01",
+        "faculty": "Dr. Ananya Rao",
+        "roomId": "LAB_01",
+        "roomName": "CSE DSA & Systems Lab 01",
+        "students": 60,
+        "requiresLab": true,
+        "requiresPower": true,
+        "requiresInternet": true,
+        "interruptionReason": "Room LAB_01 unavailable (Cascade failure from INTERNET); Internet infrastructure offline (required for session)",
+        "roomStatus": "failed"
+      }
+    ],
+    "unaffectedClasses": [
+      {
+        "id": "TT-04",
+        "section": "CSE B",
+        "day": "Monday",
+        "slot": "10:00 - 11:00",
+        "subject": "Database Management",
+        "facultyId": "FAC_03",
+        "faculty": "Dr. Priya Deshmukh",
+        "roomId": "CR_102",
+        "roomName": "Classroom 102 (Block A)",
+        "students": 60,
+        "requiresLab": false,
+        "requiresPower": true,
+        "requiresInternet": false,
+        "roomStatus": "operational"
+      }
+    ],
+    "directlyAffected": [
+      {
+        "id": "LAB_01",
+        "name": "Computer Lab 01 (Block A)",
+        "status": "failed",
+        "reason": "Cascade failure from INTERNET"
+      },
+      {
+        "id": "LAB_02",
+        "name": "Computer Lab 02 (Block B)",
+        "status": "failed",
+        "reason": "Cascade failure from INTERNET"
+      },
+      {
+        "id": "LAB_03",
+        "name": "AI & ML Lab 03 (Block B)",
+        "status": "failed",
+        "reason": "Cascade failure from INTERNET"
+      },
+      {
+        "id": "EXAM_HALL",
+        "name": "Examination Hall Complex",
+        "status": "failed",
+        "reason": "Cascade failure from INTERNET"
+      },
+      {
+        "id": "DEPARTMENTS",
+        "name": "6 Academic Departments",
+        "status": "warning",
+        "reason": "Impacted by upstream failure (LAB_01, LAB_02, LAB_03, INTERNET)"
+      },
+      {
+        "id": "PLACEMENT_CELL",
+        "name": "Placement & Training Cell",
+        "status": "warning",
+        "reason": "Impacted by upstream failure (INTERNET, LAB_02, EXAM_HALL)"
+      },
+      {
+        "id": "ADMIN_BLOCK",
+        "name": "Administration & ERP",
+        "status": "failed",
+        "reason": "Cascade failure from INTERNET"
+      }
+    ],
+    "indirectlyAffected": [
+      {
+        "id": "FACULTY_POOL",
+        "name": "Faculty Pool (30 Members)",
+        "status": "warning",
+        "reason": "Degraded upstream dependency (DEPARTMENTS)"
+      },
+      {
+        "id": "STUDENTS",
+        "name": "Student Body (500 Students)",
+        "status": "warning",
+        "reason": "Degraded upstream dependency (DEPARTMENTS, FACULTY_POOL)"
+      }
+    ],
+    "stages": [
+      {
+        "stage": 1,
+        "title": "Failure Origin Detected",
+        "status": "failed",
+        "detail": "Origin: Internet Infrastructure at Monday 10:00 - 11:00."
+      },
+      {
+        "stage": 2,
+        "title": "Backup & Capacity Validation",
+        "status": "operational",
+        "detail": "Primary power nominal; backup on standby."
+      },
+      {
+        "stage": 3,
+        "title": "Directly Affected Infrastructure",
+        "status": "failed",
+        "detail": "7 system(s) directly impacted: Computer Lab 01 (Block A), Computer Lab 02 (Block B), AI & ML Lab 03 (Block B), Examination Hall Complex"
+      },
+      {
+        "stage": 4,
+        "title": "Indirectly Affected Systems",
+        "status": "warning",
+        "detail": "2 dependent system(s) degraded: Faculty Pool (30 Members), Student Body (500 Students)"
+      },
+      {
+        "stage": 5,
+        "title": "Affected Academic Classes & Sections",
+        "status": "failed",
+        "detail": "1 class(es) interrupted (60 students): CSE A DSA Lab"
+      },
+      {
+        "stage": 6,
+        "title": "Smart Rescheduling Triggered",
+        "status": "protected",
+        "detail": "12-check constraint solver analyzing alternative rooms, labs, power, and faculty."
+      }
+    ],
+    "generator": {
+      "active": false,
+      "available": true,
+      "capacityKva": 250,
+      "usedKva": 0,
+      "protectedNodes": [],
+      "shedNodes": []
+    },
+    "summary": {
+      "healthScore": 13,
+      "systemAvailabilityPct": 64.7,
+      "activeDisruptions": 1,
+      "failedNodesCount": 6,
+      "warningNodesCount": 4,
+      "affectedClassesCount": 1,
+      "affectedStudentsCount": 60,
+      "availableClassrooms": 12,
+      "totalClassrooms": 12,
+      "availableLabs": 2,
+      "totalLabs": 5,
+      "availableFaculty": 30,
+      "totalFaculty": 30,
+      "severity": "Critical",
+      "electricityStatus": "Operational",
+      "generatorStatus": "Available",
+      "internetStatus": "Failed",
+      "waterStatus": "Operational",
+      "classroomStatus": "Operational",
+      "labStatus": "Unavailable",
+      "transportStatus": "Operational"
+    }
+  },
+  "revisedTimetable": [
+    {
+      "id": "TT-01",
+      "section": "CSE A",
+      "day": "Monday",
+      "slot": "09:00 - 10:00",
+      "subject": "Data Structures",
+      "facultyId": "FAC_01",
+      "faculty": "Dr. Ananya Rao",
+      "roomId": "CR_101",
+      "roomName": "Classroom 101 (Block A)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-02",
+      "section": "CSE B",
+      "day": "Monday",
+      "slot": "09:00 - 10:00",
+      "subject": "Operating Systems",
+      "facultyId": "FAC_02",
+      "faculty": "Prof. Arjun Mehta",
+      "roomId": "CR_201",
+      "roomName": "Classroom 201 (Block B)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-03",
+      "section": "CSE A",
+      "day": "Monday",
+      "slot": "10:00 - 11:00",
+      "subject": "DSA Lab",
+      "facultyId": "FAC_01",
+      "faculty": "Dr. Ananya Rao",
+      "roomId": "LAB_01",
+      "roomName": "CSE DSA & Systems Lab 01",
+      "students": 60,
+      "requiresLab": true,
+      "requiresPower": true,
+      "requiresInternet": true
+    },
+    {
+      "id": "TT-04",
+      "section": "CSE B",
+      "day": "Monday",
+      "slot": "10:00 - 11:00",
+      "subject": "Database Management",
+      "facultyId": "FAC_03",
+      "faculty": "Dr. Priya Deshmukh",
+      "roomId": "CR_102",
+      "roomName": "Classroom 102 (Block A)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-05",
+      "section": "CSE A",
+      "day": "Monday",
+      "slot": "11:00 - 12:00",
+      "subject": "Computer Networks",
+      "facultyId": "FAC_06",
+      "faculty": "Prof. Siddharth Bhat",
+      "roomId": "CR_101",
+      "roomName": "Classroom 101 (Block A)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-06",
+      "section": "CSE B",
+      "day": "Monday",
+      "slot": "11:00 - 12:00",
+      "subject": "DBMS Lab",
+      "facultyId": "FAC_03",
+      "faculty": "Dr. Priya Deshmukh",
+      "roomId": "LAB_02",
+      "roomName": "CSE Networks & DBMS Lab 02",
+      "students": 60,
+      "requiresLab": true,
+      "requiresPower": true,
+      "requiresInternet": true
+    },
+    {
+      "id": "TT-07",
+      "section": "CSE A",
+      "day": "Monday",
+      "slot": "14:00 - 15:00",
+      "subject": "Compiler Design",
+      "facultyId": "FAC_05",
+      "faculty": "Dr. Sneha Verma",
+      "roomId": "CR_201",
+      "roomName": "Classroom 201 (Block B)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-08",
+      "section": "CSE B",
+      "day": "Monday",
+      "slot": "14:00 - 15:00",
+      "subject": "Software Engineering",
+      "facultyId": "FAC_04",
+      "faculty": "Prof. Rohan Joshi",
+      "roomId": "CR_202",
+      "roomName": "Classroom 202 (Block B)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-09",
+      "section": "CSE A",
+      "day": "Tuesday",
+      "slot": "09:00 - 10:00",
+      "subject": "Operating Systems",
+      "facultyId": "FAC_02",
+      "faculty": "Prof. Arjun Mehta",
+      "roomId": "CR_101",
+      "roomName": "Classroom 101 (Block A)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-10",
+      "section": "CSE B",
+      "day": "Tuesday",
+      "slot": "09:00 - 10:00",
+      "subject": "Data Structures",
+      "facultyId": "FAC_07",
+      "faculty": "Dr. Kavita Sharma",
+      "roomId": "CR_102",
+      "roomName": "Classroom 102 (Block A)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-11",
+      "section": "CSE A",
+      "day": "Tuesday",
+      "slot": "10:00 - 11:00",
+      "subject": "Database Management",
+      "facultyId": "FAC_03",
+      "faculty": "Dr. Priya Deshmukh",
+      "roomId": "CR_202",
+      "roomName": "Classroom 202 (Block B)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-12",
+      "section": "CSE B",
+      "day": "Tuesday",
+      "slot": "10:00 - 11:00",
+      "subject": "Networks Lab",
+      "facultyId": "FAC_06",
+      "faculty": "Prof. Siddharth Bhat",
+      "roomId": "LAB_02",
+      "roomName": "CSE Networks & DBMS Lab 02",
+      "students": 60,
+      "requiresLab": true,
+      "requiresPower": true,
+      "requiresInternet": true
+    },
+    {
+      "id": "TT-13",
+      "section": "CSE A",
+      "day": "Tuesday",
+      "slot": "11:00 - 12:00",
+      "subject": "Software Engineering",
+      "facultyId": "FAC_04",
+      "faculty": "Prof. Rohan Joshi",
+      "roomId": "CR_103",
+      "roomName": "Classroom 103 (Block A)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-14",
+      "section": "CSE B",
+      "day": "Tuesday",
+      "slot": "11:00 - 12:00",
+      "subject": "Compiler Design",
+      "facultyId": "FAC_05",
+      "faculty": "Dr. Sneha Verma",
+      "roomId": "CR_203",
+      "roomName": "Classroom 203 (Block B)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-15",
+      "section": "CSE A",
+      "day": "Wednesday",
+      "slot": "09:00 - 10:00",
+      "subject": "Machine Learning",
+      "facultyId": "FAC_07",
+      "faculty": "Dr. Kavita Sharma",
+      "roomId": "CR_201",
+      "roomName": "Classroom 201 (Block B)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-16",
+      "section": "CSE B",
+      "day": "Wednesday",
+      "slot": "09:00 - 10:00",
+      "subject": "Computer Networks",
+      "facultyId": "FAC_06",
+      "faculty": "Prof. Siddharth Bhat",
+      "roomId": "CR_102",
+      "roomName": "Classroom 102 (Block A)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-17",
+      "section": "CSE A",
+      "day": "Wednesday",
+      "slot": "10:00 - 11:00",
+      "subject": "AI Lab",
+      "facultyId": "FAC_07",
+      "faculty": "Dr. Kavita Sharma",
+      "roomId": "LAB_03",
+      "roomName": "AI & ML Computing Lab 03",
+      "students": 60,
+      "requiresLab": true,
+      "requiresPower": true,
+      "requiresInternet": true
+    },
+    {
+      "id": "TT-18",
+      "section": "CSE B",
+      "day": "Wednesday",
+      "slot": "10:00 - 11:00",
+      "subject": "Discrete Mathematics",
+      "facultyId": "FAC_08",
+      "faculty": "Prof. Nikhil Hegde",
+      "roomId": "CR_202",
+      "roomName": "Classroom 202 (Block B)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-19",
+      "section": "CSE A",
+      "day": "Thursday",
+      "slot": "10:00 - 11:00",
+      "subject": "Discrete Mathematics",
+      "facultyId": "FAC_08",
+      "faculty": "Prof. Nikhil Hegde",
+      "roomId": "CR_101",
+      "roomName": "Classroom 101 (Block A)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-20",
+      "section": "CSE B",
+      "day": "Thursday",
+      "slot": "10:00 - 11:00",
+      "subject": "Machine Learning",
+      "facultyId": "FAC_07",
+      "faculty": "Dr. Kavita Sharma",
+      "roomId": "CR_201",
+      "roomName": "Classroom 201 (Block B)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-21",
+      "section": "CSE A",
+      "day": "Friday",
+      "slot": "09:00 - 10:00",
+      "subject": "OS Lab",
+      "facultyId": "FAC_02",
+      "faculty": "Prof. Arjun Mehta",
+      "roomId": "LAB_01",
+      "roomName": "CSE DSA & Systems Lab 01",
+      "students": 60,
+      "requiresLab": true,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-22",
+      "section": "CSE B",
+      "day": "Friday",
+      "slot": "09:00 - 10:00",
+      "subject": "Algorithms",
+      "facultyId": "FAC_01",
+      "faculty": "Dr. Ananya Rao",
+      "roomId": "CR_202",
+      "roomName": "Classroom 202 (Block B)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": false
+    },
+    {
+      "id": "TT-23",
+      "section": "CSE A",
+      "day": "Friday",
+      "slot": "11:00 - 12:00",
+      "subject": "Web Technologies",
+      "facultyId": "FAC_04",
+      "faculty": "Prof. Rohan Joshi",
+      "roomId": "CR_203",
+      "roomName": "Classroom 203 (Block B)",
+      "students": 60,
+      "requiresLab": false,
+      "requiresPower": true,
+      "requiresInternet": true
+    },
+    {
+      "id": "TT-24",
+      "section": "CSE B",
+      "day": "Friday",
+      "slot": "11:00 - 12:00",
+      "subject": "Project Lab",
+      "facultyId": "FAC_04",
+      "faculty": "Prof. Rohan Joshi",
+      "roomId": "LAB_02",
+      "roomName": "CSE Networks & DBMS Lab 02",
+      "students": 60,
+      "requiresLab": true,
+      "requiresPower": true,
+      "requiresInternet": true
+    }
+  ],
+  "proposals": [
+    {
+      "id": "PROP-TT-03",
+      "classId": "TT-03",
+      "section": "CSE A",
+      "subject": "DSA Lab",
+      "originalRoomId": "LAB_01",
+      "originalRoomName": "CSE DSA & Systems Lab 01",
+      "originalDay": "Monday",
+      "originalSlot": "10:00 - 11:00",
+      "originalFaculty": "Dr. Ananya Rao",
+      "proposedRoomId": null,
+      "proposedRoomName": "Unresolved",
+      "proposedDay": null,
+      "proposedSlot": null,
+      "proposedFaculty": "Dr. Ananya Rao",
+      "reason": "Room LAB_01 unavailable (Cascade failure from INTERNET); Internet infrastructure offline (required for session)",
+      "unresolvedReason": "Internet infrastructure is offline and required for this lab/session.",
+      "resolvable": false,
+      "checks": [
+        {
+          "check": "1. Detect interrupted classes",
+          "passed": true,
+          "detail": "Detected CSE A DSA Lab"
+        },
+        {
+          "check": "2. Identify affected sections",
+          "passed": true,
+          "detail": "Section CSE A (60 students)"
+        },
+        {
+          "check": "3. Alternative classroom availability",
+          "passed": true,
+          "detail": "0 powered classrooms eligible"
+        },
+        {
+          "check": "4. Alternative laboratory availability",
+          "passed": true,
+          "detail": "2 powered labs eligible"
+        },
+        {
+          "check": "5. Electricity & backup power check",
+          "passed": true,
+          "detail": "Verified grid/generator feed on target room"
+        },
+        {
+          "check": "6. Faculty availability",
+          "passed": true,
+          "detail": "1 eligible faculty available"
+        },
+        {
+          "check": "7. Student section availability",
+          "passed": false,
+          "detail": "No conflict-free slot"
+        },
+        {
+          "check": "8. Room capacity check",
+          "passed": true,
+          "detail": "Required >= 60 seats"
+        },
+        {
+          "check": "9. Faculty subject specialization",
+          "passed": true,
+          "detail": "Matched specialization for DSA Lab"
+        },
+        {
+          "check": "10. Timetable conflict check",
+          "passed": false,
+          "detail": "Conflict or resource exhaustion"
+        },
+        {
+          "check": "11. Laboratory requirements",
+          "passed": true,
+          "detail": "Lab workstation requirement satisfied"
+        },
+        {
+          "check": "12. Best feasible alternative generated",
+          "passed": false,
+          "detail": "Unresolvable under current constraints"
+        }
+      ]
+    }
+  ],
+  "recoveryPlans": [
+    {
+      "id": "PLAN_ISP_FAILOVER",
+      "title": "Activate Secondary ISP Fiber Failover",
+      "recommendedAction": "Switch campus core router to secondary 1 Gbps ISP link and restore Wi-Fi 6 controllers.",
+      "resourcesRequired": [
+        "Network Operations Team",
+        "Secondary ISP Link"
+      ],
+      "constraintsChecked": [
+        "Core Router Power Verified",
+        "Bandwidth >= 500 Mbps"
+      ],
+      "expectedImpact": "Restores Computer Labs 01-03, Placement Cell, and ERP services.",
+      "systemsRestored": [
+        "INTERNET",
+        "LAB_01",
+        "LAB_02",
+        "LAB_03",
+        "PLACEMENT_CELL"
+      ],
+      "remainingDisruptions": [],
+      "restoresOrigins": [
+        "INTERNET"
+      ],
+      "status": "pending"
+    }
+  ],
+  "selectedPlanId": "PLAN_ISP_FAILOVER",
+  "incidentHistory": [
+    {
+      "id": "INC-2026-002",
+      "timestamp": "2026-11-26T04:25:07",
+      "disruptionType": "Internet Failure",
+      "failureOrigin": "INTERNET",
+      "affectedSystems": [
+        "Computer Lab 01 (Block A)",
+        "Computer Lab 02 (Block B)",
+        "AI & ML Lab 03 (Block B)",
+        "Examination Hall Complex",
+        "6 Academic Departments",
+        "Placement & Training Cell",
+        "Administration & ERP",
+        "Faculty Pool (30 Members)",
+        "Student Body (500 Students)"
+      ],
+      "severity": "Critical",
+      "affectedClasses": 1,
+      "affectedStudents": 60,
+      "recoveryPlan": "Activate Secondary ISP Fiber Failover",
+      "approvalStatus": "Pending Review",
+      "resolutionStatus": "Active Disruption",
+      "timeline": [
+        "Simulated Internet Failure at Monday 10:00 - 11:00",
+        "NetworkX cascade identified 7 direct & 2 indirect impacts",
+        "Smart Rescheduling resolved 0/1 interrupted class(es)"
+      ]
+    },
+    {
+      "id": "INC-2026-001",
+      "timestamp": "2026-11-26T04:22:54",
+      "disruptionType": "Power Supply Failure",
+      "failureOrigin": "Main Electricity Supply",
+      "affectedSystems": [
+        "Classrooms (Block A: CR 101-106)",
+        "Computer Lab 01 (Block A)",
+        "AI & ML Lab 03 (Block B)",
+        "Hostel Blocks (A & B)",
+        "Administration & ERP",
+        "6 Academic Departments",
+        "Faculty Pool (30 Members)",
+        "Student Body (500 Students)"
+      ],
+      "severity": "Critical",
+      "affectedClasses": 2,
+      "affectedStudents": 120,
+      "recoveryPlan": "Apply Smart Rescheduling & Room Reallocation",
+      "approvalStatus": "Pending Review",
+      "resolutionStatus": "Active Disruption",
+      "timeline": [
+        "Detected Main Electricity Supply failure at Monday 10:00 - 11:00",
+        "250 kVA Backup Generator activated for Block B & critical systems",
+        "Smart Rescheduling generated 2 feasible alternative(s)"
+      ]
+    }
+  ]
+}

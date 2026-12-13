@@ -4,24 +4,14 @@ import { api } from './api';
 import Sidebar, { NAV_ITEMS } from './components/Sidebar';
 import StatusBadge from './components/StatusBadge';
 import DashboardPage from './pages/DashboardPage';
-import {
-  DigitalTwinPage,
-  ResourcesPage,
-  DependencyNetworkPage
-} from './pages/DigitalTwinAndResourcesPages';
-import {
-  SimulationCentrePage,
-  CascadeAnalysisPage
-} from './pages/SimulationAndCascadePages';
-import {
-  SectionTimetablePage,
-  SmartReschedulingPage
-} from './pages/TimetablePages';
-import {
-  BeforeAfterPage,
-  RecommendationsPage,
-  ReportsPage
-} from './pages/BeforeAfterAndGovernancePages';
+import DigitalTwinPage from './pages/DigitalTwinPage';
+import DisruptionSimulatorPage from './pages/DisruptionSimulatorPage';
+import CascadeAnalysisPage from './pages/CascadeAnalysisPage';
+import SmartReschedulingPage from './pages/SmartReschedulingPage';
+import BeforeAfterPage from './pages/BeforeAfterPage';
+import RecoveryPlannerPage from './pages/RecoveryPlannerPage';
+import IncidentHistoryPage from './pages/IncidentHistoryPage';
+import SettingsPage from './pages/SettingsPage';
 
 export default function App() {
   const [activePage, setActivePage] = useState('dashboard');
@@ -36,7 +26,7 @@ export default function App() {
       const data = await api.getState();
       setState(data);
     } catch (err) {
-      setError(err.message || 'Failed to connect to CAMPUS CREW backend');
+      setError(err.message || 'Failed to connect to CAMPUS CREW FastAPI backend');
     }
   };
 
@@ -96,11 +86,11 @@ export default function App() {
             {state && (
               <>
                 <StatusBadge
-                  status={state.evaluation.summary.mainPowerStatus}
-                  customLabel={`Grid: ${state.evaluation.summary.mainPowerStatus}`}
+                  status={state.evaluation.summary.electricityStatus === 'Failed' ? 'failed' : 'operational'}
+                  customLabel={`Grid: ${state.evaluation.summary.electricityStatus}`}
                 />
                 <span className="badge badge-navy">
-                  {state.disruptionWindow.day} • {state.disruptionWindow.slot}
+                  Health: {state.evaluation.summary.healthScore}/100
                 </span>
               </>
             )}
@@ -126,58 +116,50 @@ export default function App() {
             <DashboardPage
               state={state}
               onSimulate={(payload) => runAction(() => api.simulate(payload))}
-              onRestore={(resetTt) => runAction(() => api.restore(resetTt))}
+              onReset={(mode) => runAction(() => api.reset(mode))}
               onNavigate={setActivePage}
             />
           )}
 
           {state && activePage === 'digital-twin' && <DigitalTwinPage state={state} />}
-          {state && activePage === 'resources' && <ResourcesPage state={state} />}
-          {state && activePage === 'dependency-network' && <DependencyNetworkPage state={state} />}
 
-          {state && activePage === 'simulation' && (
-            <SimulationCentrePage
+          {state && activePage === 'simulator' && (
+            <DisruptionSimulatorPage
               state={state}
               loading={loading}
               onSimulate={(payload) => runAction(() => api.simulate(payload))}
-              onRestore={(resetTt) => runAction(() => api.restore(resetTt))}
-              onResetDemo={() => runAction(() => api.resetDemo())}
+              onReset={(mode) => runAction(() => api.reset(mode))}
             />
           )}
 
           {state && activePage === 'cascade' && <CascadeAnalysisPage state={state} />}
 
-          {state && activePage === 'cse-a' && (
-            <SectionTimetablePage
-              section="CSE A"
-              state={state}
-              onSaveEntry={(id, updates) => runAction(() => api.updateTimetableEntry(id, updates))}
-            />
-          )}
-
-          {state && activePage === 'cse-b' && (
-            <SectionTimetablePage
-              section="CSE B"
-              state={state}
-              onSaveEntry={(id, updates) => runAction(() => api.updateTimetableEntry(id, updates))}
-            />
-          )}
-
           {state && activePage === 'rescheduling' && (
             <SmartReschedulingPage state={state} onNavigate={setActivePage} />
           )}
 
-          {state && activePage === 'before-after' && (
-            <BeforeAfterPage
+          {state && activePage === 'before-after' && <BeforeAfterPage state={state} />}
+
+          {state && activePage === 'recovery' && (
+            <RecoveryPlannerPage
               state={state}
               loading={loading}
-              onDecide={(id, decision) => runAction(() => api.decideProposal(id, decision))}
-              onApply={() => runAction(() => api.applyApproved())}
+              onSelectPlan={(id) => runAction(() => api.selectPlan(id))}
+              onApprovePlan={(id) => runAction(() => api.approvePlan(id))}
+              onApplyPlan={(id) => runAction(() => api.applyPlan(id))}
             />
           )}
 
-          {state && activePage === 'recommendations' && <RecommendationsPage state={state} />}
-          {state && activePage === 'reports' && <ReportsPage state={state} />}
+          {state && activePage === 'history' && <IncidentHistoryPage state={state} />}
+
+          {state && activePage === 'settings' && (
+            <SettingsPage
+              state={state}
+              loading={loading}
+              onUpdateSettings={(payload) => runAction(() => api.updateSettings(payload))}
+              onReset={(mode) => runAction(() => api.reset(mode))}
+            />
+          )}
         </main>
       </div>
     </div>

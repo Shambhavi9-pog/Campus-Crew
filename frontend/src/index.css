@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   --navy-950: #071020;
   --navy-900: #0b162a;
