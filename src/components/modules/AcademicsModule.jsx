@@ -13,7 +13,7 @@ export default function AcademicsModule() {
 
   const [title, setTitle] = useState('');
   const [type, setType] = useState('Syllabus');
-  const [branch, setBranch] = useState('CSE');
+  const [branch, setBranch] = useState('E AND C');
   const [semester, setSemester] = useState('Sem 5');
   const [subjectCode, setSubjectCode] = useState('');
   const [file, setFile] = useState(null);
